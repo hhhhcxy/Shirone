@@ -9,6 +9,9 @@ import { reviewActivity } from "@utils/game-order";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 
+import path from "node:path";
+import { resolveAsset } from "@utils/asset-utils";
+
 const parser = new MarkdownIt();
 
 export interface FeedPostItem {
@@ -61,10 +64,36 @@ export function stripInvalidXmlChars(str: string): string {
 	);
 }
 
+async function renderFeedContent(raw: string, file: string | undefined, link: string, extra = ""): Promise<string> {
+	const html = parser.render(stripInvalidXmlChars(raw)) + extra;
+	const images = new Map<string, string>();
+	const options = { allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]) };
+	const clean = sanitizeHtml(html, {
+		...options,
+		transformTags: { img(tagName, attribs) {
+			if (attribs.src) images.set(attribs.src, attribs.src);
+			return { tagName, attribs };
+		} },
+	});
+	if (!images.size) return clean;
+	const dir = file ? path.relative(path.resolve("src"), path.dirname(path.resolve(file))) : "";
+	await Promise.all([...images.keys()].map(async src => {
+		const resolved = await resolveAsset(src, dir);
+		images.set(src, new URL(resolved, link).href);
+	}));
+	return sanitizeHtml(clean, {
+		...options,
+		transformTags: { img(tagName, attribs) {
+			return { tagName, attribs: { ...attribs, src: images.get(attribs.src) ?? attribs.src } };
+		} },
+	});
+}
+
 export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 	const blog = await getSortedPosts();
 
-	const posts = blog.map((post) => {
+	const posts = await Promise.all(blog.map(async (post) => {
+		const postUrl = new URL(getPostUrl(post), site).href;
 		const isEncrypted = isEncryptedPost(post.data);
 		let contentHtml: string;
 
@@ -78,13 +107,8 @@ export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 			const contentToRender = isMdx
 				? sanitizeMdxForFeed(rawContent) || post.data.description || ""
 				: rawContent;
-			const cleanedContent = stripInvalidXmlChars(contentToRender);
-			contentHtml = sanitizeHtml(parser.render(cleanedContent), {
-				allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
-			});
+			contentHtml = await renderFeedContent(contentToRender, post.filePath, postUrl);
 		}
-
-		const postUrl = new URL(getPostUrl(post), site).href;
 		const pubDate = getPublishedInstant(post.data);
 		const updated = getUpdatedInstant(post.data);
 
@@ -103,7 +127,7 @@ export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 			tags: post.data.tags || [],
 			isEncrypted,
 		};
-	});
+	}));
 	const reviews: FeedPostItem[] = [];
 	for (const game of await getGames()) {
 		const updated = reviewActivity(game);
@@ -114,7 +138,7 @@ export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 		reviews.push({
 			id: "games/" + game.id, title: game.data.title, link,
 			pubDate: updated, updated, description: game.data.summary || "",
-			contentHtml: sanitizeHtml(parser.render(stripInvalidXmlChars(game.body || "")) + sourceLink),
+			contentHtml: await renderFeedContent(game.body || "", game.filePath, link, sourceLink),
 			category: i18n(I18nKey.gamesReviews), tags: game.data.tags, isEncrypted: false,
 		});
 	}

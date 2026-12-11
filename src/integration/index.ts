@@ -1,7 +1,7 @@
-import { existsSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { AstroIntegration } from "astro";
 import {
 	expressiveCodeShared,
@@ -594,6 +594,26 @@ async function createBundledIntegrations(
 		page: string,
 	) => boolean;
 
+	// Astro emits HTML redirects for dynamic aliases as well as configured redirects.
+	const redirects = new Set<string>();
+	let siteBase = "/";
+	const collectRedirects: AstroIntegration = {
+		name: "shirones:sitemap-redirects",
+		hooks: {
+			"astro:config:done": ({ config }) => { siteBase = config.base.replace(/\/?$/, "/"); },
+			"astro:build:generated": ({ dir }) => {
+				redirects.clear();
+				const root = fileURLToPath(dir);
+				for (const file of globSync("**/*.html", { cwd: root })) {
+					const html = readFileSync(join(root, file), "utf8");
+					if (!/^<!doctype html><title>Redirecting to:/i.test(html)) continue;
+					const route = file.replaceAll("\\", "/").replace(/(?:^|\/)index\.html$/, "");
+					redirects.add(new URL(route, new URL(siteBase, "https://site.invalid")).pathname.replace(/\/$/, ""));
+				}
+			},
+		},
+	};
+
 	const badge = await loadPackageModule(
 		paths,
 		"plugins/expressive-code/language-badge.ts",
@@ -638,11 +658,12 @@ async function createBundledIntegrations(
 			preprocess: [vitePreprocess({ script: true })],
 			compilerOptions: svelteCompilerOptions(command === "dev"),
 		}),
+		collectRedirects,
 		sitemap({
 			// Loaded through the registry rather than imported, so a user's own
 			// sitemapFilter wins. Without it disabled pages leak into
 			// sitemap.xml, which is what the source config has always filtered.
-			filter: (page: string) => sitemapFilter(page),
+			filter: (page: string) => sitemapFilter(page) && !redirects.has(new URL(page).pathname.replace(/\/$/, "")),
 		}),
 		mdx(mdxOptions),
 	];

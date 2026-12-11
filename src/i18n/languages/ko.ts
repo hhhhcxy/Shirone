@@ -352,5 +352,5 @@ export const ko: Translation = {
 	[Key.feedHowToUseDesc]:
 		"위 주소를 선호하는 RSS/Atom 리더기(NetNewsWire, Feedly, Inoreader, Follow 등)에 등록하여 새 글 알림을 받아보세요.",
 	[Key.feedOpenXml]: "원본 XML 보기",
-	[Key.feedRecentPosts]: "피드 최신 글",
+	[Key.feedRecentPosts]: "최근 업데이트",
 };

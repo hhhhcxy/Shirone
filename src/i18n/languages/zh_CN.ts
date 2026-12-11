@@ -333,13 +333,13 @@ export const zh_CN: Translation = {
 	[Key.reset]: "重置",
 
 	[Key.rss]: "RSS 订阅",
-	[Key.rssSubtitle]: "使用 RSS 阅读器订阅本站最新文章",
+	[Key.rssSubtitle]: "使用 RSS 阅读器订阅本站更新",
 	[Key.atom]: "Atom 订阅",
-	[Key.atomSubtitle]: "使用 Atom 阅读器订阅本站最新文章",
+	[Key.atomSubtitle]: "使用 Atom 阅读器订阅本站更新",
 	[Key.feedLink]: "订阅地址",
 	[Key.feedHowToUse]: "如何订阅",
 	[Key.feedHowToUseDesc]:
-		"将上方订阅地址添加到任意 RSS/Atom 阅读器（如 NetNewsWire、Feedly、Inoreader、Follow 等），即可即时接收新文章推送。",
+		"将上方订阅地址添加到任意 RSS/Atom 阅读器（如 NetNewsWire、Feedly、Inoreader、Follow 等），即可即时接收本站更新。",
 	[Key.feedOpenXml]: "查看原始 XML",
-	[Key.feedRecentPosts]: "最新推送文章",
+	[Key.feedRecentPosts]: "最近更新",
 };

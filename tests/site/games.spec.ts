@@ -106,7 +106,7 @@ test("game detail banner follows article navigation", async ({
 	await page.goto("/games/");
 	await expect(page.locator("#banner-wrapper")).toHaveAttribute(
 		"data-copy-mode",
-		"none",
+		"context",
 	);
 	// Real anchors use Swup; an injected test link avoids depending on demo navigation configuration.
 	await page.locator("#swup-container").evaluate((el) => {

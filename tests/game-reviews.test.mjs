@@ -61,3 +61,11 @@ test("games keep banner images with contextual copy", () => {
 		"context",
 	);
 });
+
+test("a linked Steam review update moves ahead of older local reviews", () => {
+	const local = { id: "local", body: "text", data: { title: "local", reviewUpdated: new Date("2026-01-01") } };
+	const steam = { id: "steam", body: "", data: { title: "steam", steamReviewUrl: "https://steamcommunity.com/", steamReviewDate: new Date("2026-02-01") } };
+	assert.ok(compareGameReviews(steam, local) < 0);
+	steam.data.steamReviewUrl = "";
+	assert.ok(compareGameReviews(steam, local) > 0);
+});

@@ -75,10 +75,10 @@ test.describe("Feed and Subscription System", () => {
 		await expect(page.locator(".feed-guide h1")).toContainText(/RSS/);
 		await expect(page.locator("[data-feed-copy-btn]")).toBeVisible();
 		const feedDisplay = page.locator("[data-feed-url-display]");
-		await expect(feedDisplay).toHaveText(/http:\/\/localhost:4321\/rss\.xml/);
+		await expect(feedDisplay).toHaveText(new URL("/rss.xml", page.url()).href);
 		await expect(page.locator("[data-feed-copy-btn]")).toHaveAttribute(
 			"data-feed-url",
-			/http:\/\/localhost:4321\/rss\.xml/,
+			new URL("/rss.xml", page.url()).href,
 		);
 		await expect(
 			page
@@ -94,7 +94,7 @@ test.describe("Feed and Subscription System", () => {
 		await expect(page.locator(".feed-guide h1")).toContainText(/Atom/);
 		await expect(page.locator("[data-feed-copy-btn]")).toBeVisible();
 		await expect(page.locator("[data-feed-url-display]")).toHaveText(
-			/http:\/\/localhost:4321\/atom\.xml/,
+			new URL("/atom.xml", page.url()).href,
 		);
 	});
 

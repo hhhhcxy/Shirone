@@ -32,7 +32,7 @@ export function resolveBannerState(input: BannerStateInput): BannerState {
 		input.imageCount > 0;
 
 	const copyMode: BannerCopyMode =
-		!visible || (input.page === "games" && !input.gameDetail) ? null : isHome ? "home" : "context";
+		!visible ? null : isHome ? "home" : "context";
 
 	return {
 		visible,

@@ -46,7 +46,7 @@ test("review order distinguishes dated, undated and empty reviews", () => {
 		["aaa", "new", "old", "undated", "empty"],
 	);
 });
-test("games keep banner images without contextual copy", () => {
+test("games keep banner images with contextual copy", () => {
 	const base = {
 		mode: "banner",
 		viewport: "desktop",
@@ -54,7 +54,7 @@ test("games keep banner images without contextual copy", () => {
 		carouselEnabled: false,
 		reducedMotion: false,
 	};
-	assert.equal(resolveBannerState({ ...base, page: "games" }).copyMode, null);
+	assert.equal(resolveBannerState({ ...base, page: "games" }).copyMode, "context");
 	assert.equal(resolveBannerState({ ...base, page: "games" }).visible, true);
 	assert.equal(
 		resolveBannerState({ ...base, page: "post" }).copyMode,

@@ -120,6 +120,7 @@ export const gameSchema: z.ZodType = z.object({
 	hours: z.number().nonnegative().optional(),
 	lastPlayed: z.coerce.date().optional(),
 	reviewUpdated: z.coerce.date().optional(),
+		steamReviewDate: z.coerce.date().optional(),
 	steamReviewUrl: z
 		.url()
 		.regex(/^https:\/\/steamcommunity\.com\//)

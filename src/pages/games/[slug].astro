@@ -1,4 +1,5 @@
 ---
+import {hasReview} from "@utils/game-order";
 import GameLibraryPage from "@layouts/GameLibraryPage.astro";
 import {url} from "@utils/url-utils";
 import {getGames,gameAliases,type LibraryGame} from "@utils/game-library";
@@ -10,7 +11,7 @@ export async function getStaticPaths() {
   const collections = ["all", "service", "product", "categories", "tags", "reviews", "grades"].map(kind => {
     let entries = games;
     if (kind === "service" || kind === "product") entries = games.filter(game => game.data.kind === kind);
-    if (kind === "reviews") entries = games.filter(game => game.body?.trim());
+    if (kind === "reviews") entries = games.filter(hasReview);
     return { params: { slug: kind }, props: { games: entries, kind } };
   });
   const details = games.flatMap(game => {

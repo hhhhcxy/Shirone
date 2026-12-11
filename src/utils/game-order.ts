@@ -55,15 +55,20 @@ export function selectGames(
 
 /** Review activity, independent from playtime and filesystem timestamps. */
 type ReviewGame = Pick<LibraryGame, "id" | "body" | "data">;
+export function hasReview(game: ReviewGame): boolean {
+	return Boolean(game.body?.trim() || game.data.steamReviewUrl);
+}
+
+export function reviewActivity(game: ReviewGame): Date | undefined {
+	const local = game.body?.trim() ? game.data.reviewUpdated : undefined;
+	const steam = game.data.steamReviewUrl ? game.data.steamReviewDate : undefined;
+	if (!steam) return local;
+	return local && local > steam ? local : steam;
+}
+
 export function compareGameReviews(a: ReviewGame, b: ReviewGame): number {
-	const group = (g: ReviewGame): number =>
-		!g.body?.trim() ? 2 : g.data.reviewUpdated ? 0 : 1;
-	return (
-		group(a) - group(b) ||
-		(group(a) === 0
-			? b.data.reviewUpdated!.getTime() - a.data.reviewUpdated!.getTime()
-			: 0) ||
+	return Number(hasReview(b)) - Number(hasReview(a)) ||
+		(reviewActivity(b)?.getTime() ?? -Infinity) - (reviewActivity(a)?.getTime() ?? -Infinity) ||
 		a.data.title.localeCompare(b.data.title, "zh-CN") ||
-		a.id.localeCompare(b.id, "en")
-	);
+		a.id.localeCompare(b.id, "en");
 }

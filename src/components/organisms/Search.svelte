@@ -15,6 +15,15 @@ let result: SearchResult[] = [];
 let isSearching = false;
 let pagefindLoaded = false;
 let initialized = false;
+let latestRequest = 0;
+let titleIndex: Promise<SearchResult[]> | undefined;
+const normalize = (value: string) => value.normalize("NFKC").replace(/[\u200b\u00ad]/g, "").toLowerCase();
+function loadTitles(): Promise<SearchResult[]> {
+	return titleIndex ??= fetch(url("/search-titles.json")).then(async response => {
+		if (!response.ok) throw new Error("Search titles unavailable");
+		return await response.json() as SearchResult[];
+	}).catch(() => { titleIndex = undefined; return []; });
+}
 
 $: panelResults = result.map((r) => ({
 	url: r.url,
@@ -57,7 +66,10 @@ const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
 };
 
 const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
+	const request = ++latestRequest;
+	keyword = keyword.trim();
 	if (!keyword) {
+		isSearching = false;
 		setPanelVisibility(false, isDesktop);
 		result = [];
 		return;
@@ -85,10 +97,16 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 			}
 			pagefindLoaded = typeof window.pagefind?.search === "function";
 			if (pagefindLoaded && window.pagefind) {
-				const response = await window.pagefind.search(keyword);
+				const [response, titles] = await Promise.all([window.pagefind.search(keyword), loadTitles()]);
+				const query = normalize(keyword);
 				searchResults = await Promise.all(
 					response.results.map((item) => item.data()),
 				);
+				const matches = titles.filter(item => normalize(item.meta.title).includes(query));
+				const titleUrls = new Set(matches.map(item => item.url));
+				searchResults = [...matches.sort((a,b) => Number(normalize(b.meta.title) === query) - Number(normalize(a.meta.title) === query)),
+					...searchResults.filter(item => !titleUrls.has(item.url) &&
+						(!/\p{Script=Han}/u.test(query) || normalize(item.content ?? "").includes(query)))];
 			} else {
 				searchResults = [];
 				console.error("Pagefind is not available in production environment.");
@@ -97,14 +115,16 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 			searchResults = fakeResult;
 		}
 
+		if (request !== latestRequest) return;
 		result = searchResults;
 		setPanelVisibility(result.length > 0, isDesktop);
 	} catch (error) {
+		if (request !== latestRequest) return;
 		console.error("Search error:", error);
 		result = [];
 		setPanelVisibility(false, isDesktop);
 	} finally {
-		isSearching = false;
+		if (request === latestRequest) isSearching = false;
 	}
 };
 

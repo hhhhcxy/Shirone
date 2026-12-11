@@ -4,6 +4,8 @@ import { getPublishedInstant, getUpdatedInstant } from "@utils/content-date";
 import { getSortedPosts } from "@utils/content-utils";
 import { isEncryptedPost } from "@utils/post-encryption";
 import { getPostUrl } from "@utils/url-utils";
+import { getGames } from "@utils/game-library";
+import { reviewActivity } from "@utils/game-order";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 
@@ -62,7 +64,7 @@ export function stripInvalidXmlChars(str: string): string {
 export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 	const blog = await getSortedPosts();
 
-	return blog.map((post) => {
+	const posts = blog.map((post) => {
 		const isEncrypted = isEncryptedPost(post.data);
 		let contentHtml: string;
 
@@ -102,6 +104,21 @@ export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 			isEncrypted,
 		};
 	});
+	const reviews: FeedPostItem[] = [];
+	for (const game of await getGames()) {
+		const updated = reviewActivity(game);
+		if (!updated) continue;
+		const link = new URL("games/" + game.id + "/", site).href;
+		const source = game.data.steamReviewUrl;
+		const sourceLink = source ? '<p><a href="' + escapeXml(source) + '">' + escapeXml(i18n(I18nKey.gamesReviewSource)) + '</a></p>' : "";
+		reviews.push({
+			id: "games/" + game.id, title: game.data.title, link,
+			pubDate: updated, updated, description: game.data.summary || "",
+			contentHtml: sanitizeHtml(parser.render(stripInvalidXmlChars(game.body || "")) + sourceLink),
+			category: i18n(I18nKey.gamesReviews), tags: game.data.tags, isEncrypted: false,
+		});
+	}
+	return [...posts, ...reviews].sort((a,b) => b.pubDate.getTime() - a.pubDate.getTime());
 }
 
 export interface BuildAtomXmlOptions {

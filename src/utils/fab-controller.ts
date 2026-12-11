@@ -2,6 +2,7 @@
  * Shirone FAB 运行时控制器
  * 负责：滚动监测、Swup 导航同步、TOC 弹窗开闭与焦点捕获、页面过滤协同。
  */
+import { url } from "@utils/url-utils";
 import {
 	fadeOutThenHide,
 	flipFromRect,
@@ -281,7 +282,7 @@ class FabController {
 	}
 
 	public navigateToHome(): void {
-		const homeUrl = (document.documentElement.dataset.base || "/") as string;
+		const homeUrl = url("/");
 		if (window.swup) {
 			window.swup.navigate(homeUrl);
 		} else {

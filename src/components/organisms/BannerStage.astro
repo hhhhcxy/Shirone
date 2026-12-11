@@ -821,6 +821,7 @@ const initialImage = initialDesktopImage ?? initialMobileImage;
 		if (!contextTitle || !stage || stage.dataset.copyMode !== "context") return;
 		contextTitle.style.removeProperty("font-size");
 		contextTitle.dataset.titleFit = "full";
+		if (currentViewport() === "mobile") return;
 		if (contextTitle.scrollWidth <= contextTitle.clientWidth) return;
 
 		const rootFontSize = Number.parseFloat(
@@ -981,7 +982,7 @@ const initialImage = initialDesktopImage ?? initialMobileImage;
 			window.addEventListener(WALLPAPER_MODE_CHANGE_EVENT, () => syncBanner());
 			window.addEventListener(THEME_CHANGE_EVENT, () => syncBanner());
 			window.addEventListener("resize", () => {
-				if (currentViewport() === "desktop" && stage?.hidden === false) {
+				if (stage?.hidden === false) {
 					scheduleContextTitleFit();
 				}
 			});
@@ -1164,12 +1165,25 @@ const initialImage = initialDesktopImage ?? initialMobileImage;
 		display: none
 
 	@media (max-width: 1023.98px)
-		.banner-stage
-			&__copy h1
-				font-size: 2.75rem
+		.banner-stage__copy h1,
+		.banner-stage__context-title
+			font-size: clamp(1.25rem, 5.5vw, 2rem)
+			line-height: 1.2
+			white-space: normal
+			overflow-wrap: anywhere
+			text-wrap: balance
 
-			&__copy p
-				font-size: 1.125rem
+		.banner-stage__copy--context
+			width: calc(100% - var(--m3e-space-8))
+			padding: var(--m3e-space-2) 0
+			top: calc(50% + var(--m3e-space-4))
+
+		.banner-stage__context-details
+			margin-top: var(--m3e-space-2)
+
+		.banner-stage__copy p
+			font-size: 1rem
+			margin-top: var(--m3e-space-2)
 
 	@keyframes banner-subtitle-caret
 		0%,

@@ -83,13 +83,13 @@ const assets=rendered?await getMarkdownStylesheetAssets(rendered.remarkPluginFro
 {date && game.data.reviewUpdated && lastUpdated && <LastUpdatedNotice displayDate={date} date={game.data.reviewUpdated} minimumAgeDays={lastUpdated.minimumAgeDays} class="mt-6"/>}
 </>:
 taxonomy ? (kind==="categories" ? <CategoryIndex categories={taxonomy.categories} {summary}/> : <TagIndex tags={taxonomy.tags} {summary}/>) :
-<section><h1 class="px-4">{title}</h1>
+<section><h1 class="px-4" data-game-heading={title} data-count-label={i18n(K.gamesCounts)}>{title}</h1>
     {kind === "grades" && <nav class="flex flex-wrap gap-2 mb-4" aria-label={i18n(K.gamesRating)}>
       {gradeFilters.map(filter => <Chip href={url("/games/grades/"+filter.slug+"/")} selected={grade === filter.slug} variant="tonal">
         {filter.value ?? i18n(K.gamesUnrated)} · {games.filter(entry => entry.data.grade === filter.value).length}
       </Chip>)}
     </nav>}
-    <div data-game-filter-summary hidden class="filter-status"><span data-game-filter-text></span> <a href={url("/games/"+kind+"/")}>{i18n(K.clear)}</a></div>
+    <div data-game-filter-summary hidden class="filter-status"><a href={url("/games/"+kind+"/")}>{i18n(K.clear)}</a></div>
     <div class="list" data-game-kind={kind}>{visibleGames.map(entry =>
       <div data-game-entry data-tags={JSON.stringify(entry.data.tags)}>
         <LibraryCard game={entry} reviewList={kind==="reviews"}/>

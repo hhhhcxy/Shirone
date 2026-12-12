@@ -20,6 +20,12 @@ export const zh_CN: Translation = {
 	[Key.archiveGroupYear]: "按年份",
 	[Key.archiveGroupCategory]: "按分类",
 	[Key.archiveGroupTag]: "按标签",
+	[Key.searchLoading]: "正在搜索…",
+	[Key.searchEmpty]: "没有找到匹配的内容",
+	[Key.searchFailed]: "搜索失败，请稍后重试",
+	[Key.navMenu]: "导航菜单",
+	[Key.displaySettings]: "显示设置",
+	[Key.colorMode]: "明暗模式",
 	[Key.search]: "搜索",
 	[Key.clear]: "清除",
 

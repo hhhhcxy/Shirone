@@ -20,6 +20,12 @@ export const ja: Translation = {
 	[Key.archiveGroupYear]: "年別",
 	[Key.archiveGroupCategory]: "カテゴリ別",
 	[Key.archiveGroupTag]: "タグ別",
+	[Key.searchLoading]: "検索中…",
+	[Key.searchEmpty]: "検索結果がありません",
+	[Key.searchFailed]: "検索に失敗しました。後でもう一度お試しください。",
+	[Key.navMenu]: "ナビゲーションメニュー",
+	[Key.displaySettings]: "表示設定",
+	[Key.colorMode]: "カラーモード",
 	[Key.search]: "検索",
 	[Key.clear]: "クリア",
 

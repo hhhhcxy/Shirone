@@ -20,6 +20,12 @@ export const en: Translation = {
 	[Key.archiveGroupYear]: "By Year",
 	[Key.archiveGroupCategory]: "By Category",
 	[Key.archiveGroupTag]: "By Tag",
+	[Key.searchLoading]: "Searching…",
+	[Key.searchEmpty]: "No results found",
+	[Key.searchFailed]: "Search failed. Try again later.",
+	[Key.navMenu]: "Navigation menu",
+	[Key.displaySettings]: "Display settings",
+	[Key.colorMode]: "Color mode",
 	[Key.search]: "Search",
 	[Key.clear]: "Clear",
 

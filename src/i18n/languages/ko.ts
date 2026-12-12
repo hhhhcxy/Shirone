@@ -20,6 +20,12 @@ export const ko: Translation = {
 	[Key.archiveGroupYear]: "연도별",
 	[Key.archiveGroupCategory]: "분류별",
 	[Key.archiveGroupTag]: "태그별",
+	[Key.searchLoading]: "검색 중…",
+	[Key.searchEmpty]: "검색 결과가 없습니다",
+	[Key.searchFailed]: "검색에 실패했습니다. 나중에 다시 시도하세요.",
+	[Key.navMenu]: "탐색 메뉴",
+	[Key.displaySettings]: "화면 설정",
+	[Key.colorMode]: "색상 모드",
 	[Key.search]: "검색",
 	[Key.clear]: "지우기",
 

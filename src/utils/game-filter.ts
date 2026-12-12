@@ -8,11 +8,16 @@ function syncGameTags(): void {
 	const empty = document.querySelector<HTMLElement>("[data-game-empty]");
 	if (empty) empty.hidden = rows.some((row) => !row.hidden);
 	const status = document.querySelector<HTMLElement>("[data-game-filter-summary]");
- if (status) {
-   status.hidden = !tag;
-   const text = status.querySelector("[data-game-filter-text]");
-   if (text) text.textContent = "#"+tag+" · "+rows.filter(row=>!row.hidden).length;
- }
+	if (status) status.hidden = !tag;
+	const heading = document.querySelector<HTMLElement>("[data-game-heading]");
+	if (heading) {
+		const title = heading.dataset.gameHeading ?? "";
+		const count = rows.filter(row => !row.hidden).length;
+		const prefix = current === "all" ? "" : title + " · ";
+		heading.textContent = tag
+			? prefix + "#" + tag + " · " + count + " " + heading.dataset.countLabel
+			: title;
+	}
  for (const link of document.querySelectorAll<HTMLAnchorElement>("#game-tags .m3-blog-taglist a")) {
    const target = new URL(link.href);
    target.pathname = target.pathname.replace(/\/games\/(all|service|product|reviews)\//, "/games/"+(current && ["product","service","reviews"].includes(current)?current:"all")+"/");

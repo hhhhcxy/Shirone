@@ -20,6 +20,12 @@ export const tr: Translation = {
 	[Key.archiveGroupYear]: "Yıla göre",
 	[Key.archiveGroupCategory]: "Kategoriye göre",
 	[Key.archiveGroupTag]: "Etikete göre",
+	[Key.searchLoading]: "Aranıyor…",
+	[Key.searchEmpty]: "Sonuç bulunamadı",
+	[Key.searchFailed]: "Arama başarısız oldu. Daha sonra tekrar deneyin.",
+	[Key.navMenu]: "Gezinme menüsü",
+	[Key.displaySettings]: "Görüntü ayarları",
+	[Key.colorMode]: "Renk modu",
 	[Key.search]: "Ara",
 	[Key.clear]: "Temizle",
 

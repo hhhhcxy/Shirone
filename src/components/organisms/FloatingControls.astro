@@ -134,6 +134,10 @@ const isHomeItemVisible = homeItem
 	)}
 </aside>
 
+<style is:global>
+	#floating-controls > [data-fab-slot]:has(#floating-toc-panel):not(:has(#floating-toc-tree a)) { display: none; }
+</style>
+
 <style lang="stylus">
 .m3-floating-controls-container
 	position: fixed

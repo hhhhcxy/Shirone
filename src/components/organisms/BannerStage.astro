@@ -865,7 +865,7 @@ const initialImage = initialDesktopImage ?? initialMobileImage;
 	function readContext(): BannerContext {
 		const container = document.getElementById("swup-container");
 		return {
-			title: container?.dataset.bannerTitle?.trim() || "",
+			title: (container?.querySelector("[data-game-heading]") && new URL(location.href).searchParams.get("gameTag")) || container?.dataset.bannerTitle?.trim() || "",
 			description: container?.dataset.bannerDescription?.trim() || "",
 			date: container?.dataset.bannerDate?.trim() || "",
 		};

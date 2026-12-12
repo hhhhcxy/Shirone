@@ -20,6 +20,12 @@ export const th: Translation = {
 	[Key.archiveGroupYear]: "ตามปี",
 	[Key.archiveGroupCategory]: "ตามหมวดหมู่",
 	[Key.archiveGroupTag]: "ตามแท็ก",
+	[Key.searchLoading]: "กำลังค้นหา…",
+	[Key.searchEmpty]: "ไม่พบผลลัพธ์",
+	[Key.searchFailed]: "ค้นหาไม่สำเร็จ โปรดลองอีกครั้งภายหลัง",
+	[Key.navMenu]: "เมนูนำทาง",
+	[Key.displaySettings]: "การตั้งค่าการแสดงผล",
+	[Key.colorMode]: "โหมดสี",
 	[Key.search]: "ค้นหา",
 	[Key.clear]: "ล้าง",
 

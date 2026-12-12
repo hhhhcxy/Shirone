@@ -21,6 +21,12 @@ enum I18nKey {
 	archiveGroupYear = "archiveGroupYear",
 	archiveGroupCategory = "archiveGroupCategory",
 	archiveGroupTag = "archiveGroupTag",
+	searchLoading = "searchLoading",
+	searchEmpty = "searchEmpty",
+	searchFailed = "searchFailed",
+	navMenu = "navMenu",
+	displaySettings = "displaySettings",
+	colorMode = "colorMode",
 	search = "search",
 	clear = "clear",
 

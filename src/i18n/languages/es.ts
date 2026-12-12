@@ -20,6 +20,12 @@ export const es: Translation = {
 	[Key.archiveGroupYear]: "Por año",
 	[Key.archiveGroupCategory]: "Por categoría",
 	[Key.archiveGroupTag]: "Por etiqueta",
+	[Key.searchLoading]: "Buscando…",
+	[Key.searchEmpty]: "Sin resultados",
+	[Key.searchFailed]: "Error al buscar. Inténtalo de nuevo más tarde.",
+	[Key.navMenu]: "Menú de navegación",
+	[Key.displaySettings]: "Ajustes de pantalla",
+	[Key.colorMode]: "Modo de color",
 	[Key.search]: "Buscar",
 	[Key.clear]: "Borrar",
 

@@ -44,6 +44,7 @@ const handleBlur = (): void => {
 };
 
 const handleFocus = (): void => {
+	expanded = true;
 	clearTimeout(blurTimer);
 	onfocus();
 };
@@ -70,7 +71,7 @@ const handleFocus = (): void => {
             {name}
             {placeholder}
             bind:value
-            tabindex={expanded ? 0 : -1}
+            aria-label={placeholder}
             onfocus={handleFocus}
             onblur={handleBlur}
             class="h-full bg-transparent outline-0 text-(--on-surface) caret-(--primary) transition-opacity duration-[var(--m3e-duration-short)]

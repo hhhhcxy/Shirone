@@ -141,7 +141,7 @@ test.describe("M3E Ambient Texture & Pattern System", () => {
 
 		// 点击重置按钮
 		const resetBtn = page.locator(
-			'#display-setting button[aria-label="Reset to Default"]',
+			'#display-setting button[data-reset-theme]',
 		);
 		await expect(resetBtn).toBeVisible();
 		await resetBtn.click();

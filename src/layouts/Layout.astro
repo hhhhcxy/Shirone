@@ -293,20 +293,34 @@ import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import { WALLPAPER_MODE_CHANGE_EVENT, BANNER_HEIGHT, BANNER_HEIGHT_EXTEND } from "../constants/constants";
 import { copyPageLink } from "../utils/copy-page-link";
 
-function setClickOutsideToClose(panel: string, ignores: string[]) {
+function setClickOutsideToClose(panel: string, trigger: string, ...ignores: string[]) {
+	document.addEventListener('focusin', event => {
+		const target = event.target;
+		if (!(target instanceof Element) || target.closest('#' + panel) || target.closest('#' + trigger)) return;
+		if (target.closest('dialog') || ignores.includes(target.id)) return;
+		document.getElementById(panel)?.classList.add('float-panel-closed');
+	});
+	document.addEventListener('keydown', event => {
+		if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+		const element = document.getElementById(panel);
+		if (!element || element.classList.contains('float-panel-closed')) return;
+		element.classList.add('float-panel-closed');
+		if (panel === 'search-panel' && document.activeElement?.id === 'search-input-desktop') return;
+		document.getElementById(trigger)?.focus({ preventScroll: true });
+	});
 	document.addEventListener('click', event => {
 		const panelDom = document.getElementById(panel);
 		const target = event.target;
 		if (!(target instanceof Node)) return;
-		for (const ignore of ignores) {
+		for (const ignore of [panel, trigger, ...ignores]) {
 			const element = document.getElementById(ignore);
 			if (element === target || element?.contains(target)) return;
 		}
 		if (panelDom) panelDom.classList.add('float-panel-closed');
 	});
 }
-setClickOutsideToClose('display-setting', ['display-setting', 'display-settings-switch']);
-setClickOutsideToClose('search-panel', ['search-panel', 'search-bar', 'search-switch']);
+setClickOutsideToClose('display-setting', 'display-settings-switch');
+setClickOutsideToClose('search-panel', 'search-switch', 'search-input-desktop');
 
 function loadTheme() { setTheme(getStoredTheme()); }
 function loadHue() { setHue(getHue()); }

@@ -20,6 +20,12 @@ export const id: Translation = {
 	[Key.archiveGroupYear]: "Berdasarkan tahun",
 	[Key.archiveGroupCategory]: "Berdasarkan kategori",
 	[Key.archiveGroupTag]: "Berdasarkan tag",
+	[Key.searchLoading]: "Mencari…",
+	[Key.searchEmpty]: "Tidak ada hasil",
+	[Key.searchFailed]: "Pencarian gagal. Coba lagi nanti.",
+	[Key.navMenu]: "Menu navigasi",
+	[Key.displaySettings]: "Pengaturan tampilan",
+	[Key.colorMode]: "Mode warna",
 	[Key.search]: "Cari",
 	[Key.clear]: "Hapus",
 

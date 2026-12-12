@@ -5,6 +5,8 @@
  * 站点标题（回首页）、右侧搜索/显示设置/主题切换。
  * 菜单按钮点击派发 site-drawer:toggle 事件，由 SiteNavigationDrawer 监听开合。
  */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import IconButton from "@components/atoms/action/IconButton.svelte";
 import Icon from "@iconify/svelte";
 import { sectionNavigationKey } from "@utils/article-navigation";
@@ -40,7 +42,7 @@ function isActive(link: (typeof links)[number]): boolean {
 	]}
 >
 	<div class="relative max-w-[var(--page-width)] mx-auto h-16 px-3 md:px-5 flex items-center gap-1">
-		<IconButton id="nav-drawer-switch" label="Menu" class="shrink-0 lg:!hidden">
+		<IconButton id="nav-drawer-switch" label={i18n(I18nKey.navMenu)} class="shrink-0 lg:!hidden">
 			<Icon icon="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
 		</IconButton>
 		<a
@@ -88,7 +90,7 @@ function isActive(link: (typeof links)[number]): boolean {
 		<div class="flex-1"></div>
 		<Search client:only="svelte"></Search>
 		{!siteConfig.themeColor.fixed && (
-			<IconButton id="display-settings-switch" label="Display Settings" class="shrink-0">
+			<IconButton id="display-settings-switch" label={i18n(I18nKey.displaySettings)} class="shrink-0">
 				<Icon icon="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
 			</IconButton>
 		)}
@@ -198,12 +200,9 @@ window.__loadPagefind = function() {
 			return pagefind;
 		} catch (error) {
 			console.error('Failed to load Pagefind:', error);
-			window.pagefind = {
-				search: () => Promise.resolve({ results: [] }),
-				options: () => Promise.resolve(),
-			};
+			window.__pagefindLoadingPromise = undefined;
 			document.dispatchEvent(new CustomEvent('pagefindloaderror'));
-			return window.pagefind;
+			return undefined;
 		}
 	})();
 	return window.__pagefindLoadingPromise;

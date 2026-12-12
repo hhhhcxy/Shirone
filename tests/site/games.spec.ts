@@ -48,6 +48,8 @@ test.describe("游戏内容库", () => {
 		});
 	test("category links preserve tag filters", async ({ page }) => {
 		await page.goto("/games/all/?gameTag=" + encodeURIComponent("沙盒"));
+		await expect(page.locator("[data-game-heading]")).toContainText("#沙盒 · 1");
+		await expect(page.locator("[data-banner-context-title]")).toHaveText("沙盒");
 		await expect(page.locator("[data-game-entry]:visible")).toHaveCount(1);
 		await page.locator('[data-games-nav] a[href*="/categories/"]').click();
 		await page.locator('.category-index__row[href*="/service/"]').click();

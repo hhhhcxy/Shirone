@@ -4,17 +4,15 @@ import SearchPanel from "@components/atoms/blog/SearchPanel.svelte";
 import SearchBar from "@components/molecules/SearchBar.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
 import { url } from "@utils/url-utils.ts";
-import { onMount } from "svelte";
+import { onDestroy } from "svelte";
 import type { SearchResult } from "@/global";
 
 let keywordDesktop = "";
 let keywordMobile = "";
 let result: SearchResult[] = [];
-let isSearching = false;
-let pagefindLoaded = false;
-let initialized = false;
+let status = "";
+let timer: ReturnType<typeof setTimeout>;
 let latestRequest = 0;
 let titleIndex: Promise<SearchResult[]> | undefined;
 const normalize = (value: string) => value.normalize("NFKC").replace(/[\u200b\u00ad]/g, "").toLowerCase();
@@ -51,7 +49,11 @@ const fakeResult: SearchResult[] = [
 
 const togglePanel = () => {
 	const panel = document.getElementById("search-panel");
-	panel?.classList.toggle("float-panel-closed");
+	if (!panel) return;
+	if (!panel.classList.toggle("float-panel-closed")) {
+		panel.querySelector("input")?.focus({ preventScroll: true });
+		queueSearch(keywordMobile, false);
+	}
 };
 
 const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
@@ -65,25 +67,19 @@ const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
 	}
 };
 
-const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
+function queueSearch(keyword: string, desktop: boolean): void {
+	clearTimeout(timer);
 	const request = ++latestRequest;
 	keyword = keyword.trim();
-	if (!keyword) {
-		isSearching = false;
-		setPanelVisibility(false, isDesktop);
-		result = [];
-		return;
-	}
+	result = [];
+	status = keyword ? i18n(I18nKey.searchLoading) : "";
+	setPanelVisibility(Boolean(keyword), desktop);
+	if (keyword) timer = setTimeout(() => search(keyword, request), 150);
+}
 
-	if (!initialized) {
-		return;
-	}
-
-	isSearching = true;
-
+const search = async (keyword: string, request: number): Promise<void> => {
 	try {
 		let searchResults: SearchResult[] = [];
-
 		if (import.meta.env.PROD) {
 			if (
 				!window.pagefind &&
@@ -95,8 +91,8 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 					window as unknown as { __loadPagefind: () => Promise<unknown> }
 				).__loadPagefind();
 			}
-			pagefindLoaded = typeof window.pagefind?.search === "function";
-			if (pagefindLoaded && window.pagefind) {
+			if (request !== latestRequest) return;
+			if (window.pagefind?.search) {
 				const [response, titles] = await Promise.all([window.pagefind.search(keyword), loadTitles()]);
 				const query = normalize(keyword);
 				searchResults = await Promise.all(
@@ -108,8 +104,7 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 					...searchResults.filter(item => !titleUrls.has(item.url) &&
 						(!/\p{Script=Han}/u.test(query) || normalize(item.content ?? "").includes(query)))];
 			} else {
-				searchResults = [];
-				console.error("Pagefind is not available in production environment.");
+				throw new Error("Search index unavailable");
 			}
 		} else if (import.meta.env.DEV) {
 			searchResults = fakeResult;
@@ -117,60 +112,18 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 
 		if (request !== latestRequest) return;
 		result = searchResults;
-		setPanelVisibility(result.length > 0, isDesktop);
+		status = result.length ? "" : i18n(I18nKey.searchEmpty);
 	} catch (error) {
 		if (request !== latestRequest) return;
 		console.error("Search error:", error);
 		result = [];
-		setPanelVisibility(false, isDesktop);
-	} finally {
-		if (request === latestRequest) isSearching = false;
+		status = i18n(I18nKey.searchFailed);
 	}
 };
 
-onMount(() => {
-	const initializeSearch = () => {
-		initialized = true;
-		pagefindLoaded =
-			typeof window !== "undefined" &&
-			!!window.pagefind &&
-			typeof window.pagefind.search === "function";
-		console.log("Pagefind status on init:", pagefindLoaded);
-		if (keywordDesktop) search(keywordDesktop, true);
-		if (keywordMobile) search(keywordMobile, false);
-	};
-
-	if (import.meta.env.DEV) {
-		console.log(
-			"Pagefind is not available in development mode. Using mock data.",
-		);
-		initializeSearch();
-	} else {
-		document.addEventListener("pagefindready", () => {
-			console.log("Pagefind ready event received.");
-			initializeSearch();
-		});
-		document.addEventListener("pagefindloaderror", () => {
-			console.warn(
-				"Pagefind load error event received. Search functionality will be limited.",
-			);
-			initializeSearch();
-		});
-		initializeSearch();
-	}
-});
-
-$: if (initialized) {
-	(async () => {
-		await search(keywordDesktop, true);
-	})();
-}
-
-$: if (initialized) {
-	(async () => {
-		await search(keywordMobile, false);
-	})();
-}
+onDestroy(() => clearTimeout(timer));
+$: queueSearch(keywordDesktop, true);
+$: queueSearch(keywordMobile, false);
 </script>
 
 <!-- 桌面搜索：SearchBar 分子（40px 图标按钮，hover/点击展开成胶囊搜索条） -->
@@ -179,14 +132,16 @@ $: if (initialized) {
     id="search-input-desktop"
     name="search-desktop"
     placeholder={i18n(I18nKey.search)}
-    onfocus={() => search(keywordDesktop, true)}
-    oncollapse={() => setPanelVisibility(false, true)}
+    onfocus={() => queueSearch(keywordDesktop, true)}
+    oncollapse={() => {
+        if (!document.activeElement?.closest("#search-panel")) setPanelVisibility(false, true);
+    }}
 />
 
 <!-- toggle btn for phone/tablet view -->
 <IconButton
     icon="material-symbols:search"
-    label="Search Panel"
+    label={i18n(I18nKey.search)}
     id="search-switch"
     size="small"
     shape="round"
@@ -200,6 +155,7 @@ $: if (initialized) {
     class="float-panel float-panel-closed absolute md:w-[30rem] top-20 left-4 md:left-[unset] right-4"
     bind:query={keywordMobile}
     results={panelResults}
+    {status}
     placeholder={i18n(I18nKey.search)}
     hideInputOnDesktop
 />

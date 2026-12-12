@@ -20,6 +20,12 @@ export const vi: Translation = {
 	[Key.archiveGroupYear]: "Theo năm",
 	[Key.archiveGroupCategory]: "Theo danh mục",
 	[Key.archiveGroupTag]: "Theo thẻ",
+	[Key.searchLoading]: "Đang tìm…",
+	[Key.searchEmpty]: "Không tìm thấy kết quả",
+	[Key.searchFailed]: "Tìm kiếm thất bại. Vui lòng thử lại sau.",
+	[Key.navMenu]: "Menu điều hướng",
+	[Key.displaySettings]: "Cài đặt hiển thị",
+	[Key.colorMode]: "Chế độ màu",
 	[Key.search]: "Tìm kiếm",
 	[Key.clear]: "Xóa",
 

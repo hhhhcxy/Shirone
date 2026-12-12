@@ -20,6 +20,12 @@ export const zh_TW: Translation = {
 	[Key.archiveGroupYear]: "依年份",
 	[Key.archiveGroupCategory]: "依分類",
 	[Key.archiveGroupTag]: "依標籤",
+	[Key.searchLoading]: "搜尋中…",
+	[Key.searchEmpty]: "找不到相符的內容",
+	[Key.searchFailed]: "搜尋失敗，請稍後再試",
+	[Key.navMenu]: "導覽選單",
+	[Key.displaySettings]: "顯示設定",
+	[Key.colorMode]: "明暗模式",
 	[Key.search]: "搜尋",
 	[Key.clear]: "清除",
 
